@@ -18,10 +18,10 @@ JS 按 sectionOf() 先把每封邮件（itemKey 去重后）分进且只分进�
 A 优先处理（永远最前）：sold 商品售出 / label 发货面单 / message 买家消息 /
   offer 买家出价 / reminder 订单提醒；
 B 异常处理（永远在 A 之后）：anomaly 异常通知；
-U 未匹配记录（独立顶级模块，位于 A 与 B 之间，恒展开、不收起）：unmatched
+U 未匹配记录（独立顶级模块，位于 B 之后、C 之前，恒展开、不收起）：unmatched
   未匹配记录——店铺与窗口同时为空的行只进本模块，不再进 B 区日期组；
   异常 KPI 卡数字为异常家族待处理数（B 区 + U 模块），小字注明未匹配条数，
-  点击该卡定位到 U 模块；快捷筛选「仅异常」含 B + U；
+  点击该卡定位到 B 区（U 模块紧随 B 区之后）；快捷筛选「仅异常」含 B + U；
 C 普通通知（灰蓝降权，默认收起）：pay 付款及提现 / fav 收藏互动 / other 其他。
 A、B 区内部按北京日期分组（bjDateKey 按 data-date-utc 换算，不硬编码日期，
 新行自动进组）：组头「今天 · M月D日 星期X」等（JS 按 ref 时刻动态生成，72h
@@ -2251,8 +2251,8 @@ var SECTIONS = [
 var SECMAP = {}; SECTIONS.forEach(function(s){ SECMAP[s.id] = s; });
 var ZONES = [
   { id:'A', name:'优先处理', icon:'star', secs:['sold','label','message','offer','reminder'], dated:true },
-  { id:'U', name:'未匹配记录', icon:'searchx', secs:['unmatched'], dated:false, module:true },
   { id:'B', name:'异常处理', icon:'alert', secs:['anomaly'], dated:true },
+  { id:'U', name:'未匹配记录', icon:'searchx', secs:['unmatched'], dated:false, module:true },
   { id:'C', name:'普通通知', icon:'inbox', secs:['pay','fav','other'], dated:false }
 ];
 function zoneOfSec(sec){ for (var i=0;i<ZONES.length;i++) if (ZONES[i].secs.indexOf(sec)>=0) return ZONES[i].id; return 'C'; }
@@ -2869,7 +2869,7 @@ document.addEventListener('click', function(e){
   if (kp){
     var which = kp.getAttribute('data-kpi');
     if (which === 'prio') gotoZone('A');
-    else if (which === 'anom') gotoZone('U');
+    else if (which === 'anom') gotoZone('B');
     else if (which === 'today'){ qf = 'today'; renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
     else if (which === 'done'){ wb.status = 'done'; document.getElementById('statusSel').value = 'done'; saveWb(); renderAll(); }
     else { qf = 'all'; wb.status = 'undone'; document.getElementById('statusSel').value = 'undone'; saveWb(); renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
