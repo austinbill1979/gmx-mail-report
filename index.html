@@ -2409,7 +2409,8 @@ function statusHtml2(r){
 }
 function opsCell(r){
   return doneSet.has(r.key)
-    ? '<span class="doneflag">' + ic('check', 13) + '已处理</span><button type="button" class="mini-btn" data-done="' + esc(r.key) + '">恢复</button>'
+    ? '<span class="doneflag">' + ic('check', 13) + '已处理</span><button type="button" class="mini-btn" data-done="' + esc(r.key) + '">恢复</button>' +
+      '<button type="button" class="mini-btn" data-open="' + esc(r.key) + '">查看详情</button>'
     : '<button type="button" class="donebtn2" data-done="' + esc(r.key) + '">标记已处理</button>' +
       '<button type="button" class="mini-btn" data-open="' + esc(r.key) + '">查看详情</button>';
 }
@@ -2802,6 +2803,8 @@ document.addEventListener('click', function(e){
   if (qfb){ qf = qfb.getAttribute('data-qf'); renderAll(); return; }
   var xb = t.closest('[data-expand]');
   if (xb){ setExpand(xb.getAttribute('data-expand')); return; }
+  var ob = t.closest('button[data-open]');
+  if (ob){ openDrawer(ob.getAttribute('data-open')); return; }
   if (t.closest('button, input, select, textarea, label, a')) return;
   var op = t.closest('[data-open]');
   if (op) openDrawer(op.getAttribute('data-open'));
