@@ -17,7 +17,11 @@ JS 按 sectionOf() 先把每封邮件（itemKey 去重后）分进且只分进�
 （口径与旧版完全一致，见下），再按固定映射归入一级区域：
 A 优先处理（永远最前）：sold 商品售出 / label 发货面单 / message 买家消息 /
   offer 买家出价 / reminder 订单提醒；
-B 异常处理（永远在 A 之后）：anomaly 异常通知 / unmatched 未匹配记录；
+B 异常处理（永远在 A 之后）：anomaly 异常通知；
+U 未匹配记录（独立顶级模块，位于 A 与 B 之间，恒展开、不收起）：unmatched
+  未匹配记录——店铺与窗口同时为空的行只进本模块，不再进 B 区日期组；
+  异常 KPI 卡数字为异常家族待处理数（B 区 + U 模块），小字注明未匹配条数，
+  点击该卡定位到 U 模块；快捷筛选「仅异常」含 B + U；
 C 普通通知（灰蓝降权，默认收起）：pay 付款及提现 / fav 收藏互动 / other 其他。
 A、B 区内部按北京日期分组（bjDateKey 按 data-date-utc 换算，不硬编码日期，
 新行自动进组）：组头「今天 · M月D日 星期X」等（JS 按 ref 时刻动态生成，72h
@@ -262,6 +266,9 @@ padding:0 10px;height:34px;background:var(--surface);color:var(--faint);flex:0 1
 .zone.zB .zic{background:var(--err-bg);color:var(--err)}
 .zone.zC .zone-head{background:linear-gradient(180deg,#F4F7FA,#FFFFFF)}
 .zone.zC .zic{background:#EDF2F7;color:#64748B}
+.zone.zU{border-color:#F3D3CC}
+.zone.zU .zone-head{background:linear-gradient(180deg,#FFF4F1,#FFFFFF);cursor:default}
+.zone.zU .zic{background:var(--err-bg);color:var(--err)}
 .zcount{font-size:13px;color:var(--muted);white-space:nowrap}
 .zcount b{font-size:16px;color:var(--text)}
 .zcount b.redn{color:var(--err)}
@@ -451,7 +458,7 @@ border-radius:10px;padding:10px 16px;font-size:13.5px;display:flex;gap:14px;alig
 <div id="kpis">
 <button type="button" class="kpi k-blue" data-kpi="pending"><span class="kic" data-kic="inbox"></span><span class="kbody"><span class="klabel">全部待处理</span><span class="knum" id="kPending">–</span><span class="ksub" id="kPendingSub"></span></span></button>
 <button type="button" class="kpi k-prio" data-kpi="prio"><span class="kic" data-kic="star"></span><span class="kbody"><span class="klabel">优先处理</span><span class="knum" id="kPrio">–</span><span class="ksub">售出 · 面单 · 消息 · 出价 · 提醒</span></span></button>
-<button type="button" class="kpi k-red" data-kpi="anom"><span class="kic" data-kic="alert"></span><span class="kbody"><span class="klabel">异常处理</span><span class="knum" id="kAnom">–</span><span class="ksub">封禁 · 隐藏 · 限制 · 未匹配</span></span></button>
+<button type="button" class="kpi k-red" data-kpi="anom"><span class="kic" data-kic="alert"></span><span class="kbody"><span class="klabel">异常处理</span><span class="knum" id="kAnom">–</span><span class="ksub" id="kAnomSub">封禁 · 隐藏 · 限制 · 未匹配</span></span></button>
 <button type="button" class="kpi k-teal" data-kpi="today"><span class="kic" data-kic="bell"></span><span class="kbody"><span class="klabel">今日新增</span><span class="knum" id="kToday">–</span><span class="ksub" id="kTodaySub"></span></span></button>
 <button type="button" class="kpi k-green" data-kpi="done"><span class="kic" data-kic="ccheck"></span><span class="kbody"><span class="klabel">已处理</span><span class="knum" id="kDone">–</span><span class="ksub" id="kDoneSub"></span></span></button>
 </div>
@@ -519,7 +526,7 @@ border-radius:10px;padding:10px 16px;font-size:13.5px;display:flex;gap:14px;alig
 
 <div id="fleetmeta" hidden
 data-checked="2021" data-gmx="2017" data-extra="4" data-ok="2021" data-fail="0"
-data-sampled="6315" data-ref-utc="2026-12-04T15:04:13Z" data-hot="42" data-hot-ref="2026-12-04T15:04:13Z"
+data-sampled="6315" data-ref-utc="2026-12-04T16:05:59Z" data-hot="44" data-hot-ref="2026-12-04T16:05:59Z"
 data-extra-list="hxuelili1222@163.com、hxuelili123@163.com、wy6532075@163.com、xzxteclz1214@icloud.com"></div>
 
 <!-- 数据源：服务端渲染的邮件行（结构与钩子见文件顶部 UPDATE GUIDE），JS 从这里读数据渲染各视图 -->
@@ -943,7 +950,7 @@ main{padding:6px 16px 48px}
 
 <div id="fleetmeta" hidden
 data-checked="2021" data-gmx="2017" data-extra="4" data-ok="2021" data-fail="0"
-data-sampled="6315" data-ref-utc="2026-12-04T15:04:13Z" data-hot="42" data-hot-ref="2026-12-04T15:04:13Z"
+data-sampled="6315" data-ref-utc="2026-12-04T16:05:59Z" data-hot="44" data-hot-ref="2026-12-04T16:05:59Z"
 data-extra-list="hxuelili1222@163.com、hxuelili123@163.com、wy6532075@163.com、xzxteclz1214@icloud.com"></div>
 
 <!-- 数据源：服务端渲染的邮件行（结构与钩子见文件顶部 UPDATE GUIDE），JS 从这里读数据渲染各视图 -->
@@ -957,6 +964,8 @@ data-extra-list="hxuelili1222@163.com、hxuelili123@163.com、wy6532075@163.com�
       <button type="button" class="fold-btn" id="collapseAllStar">全部折叠</button>
     </div>
     <div id="starDateGroups"></div>
+    <article class="card star" data-top data-level="star" data-levels="star" data-text="hxuelili1222@163.com New message about Dôen Henri Ruffled Cotton Blouse - Light Yellow 買家 ingawants 就 Dôen Henri 荷葉邊棉質襯衫（淺黃）發來私信，正文在站內。 买家消息 私信 店铺 lardetkelsen 窗口 GB250510-7 会员 ID 269327942" data-email="hxuelili1222@163.com" data-shop="lardetkelsen" data-window="GB250510-7" data-member="269327942" data-subject="New message about Dôen Henri Ruffled Cotton Blouse - Light Yellow" data-date-utc="2026-12-04 15:55:14 UTC" data-new="1"><div class="card-top"><span class="tag kind">⭐ 买家消息</span><span class="acct">hxuelili1222@163.com</span><span class="when">12-04 23:55</span></div><div class="shopmeta">店铺 <b>lardetkelsen</b><span class="sep">·</span>窗口 <b>GB250510-7</b><span class="sep">·</span>会员 ID <b>269327942</b></div><p class="summary">買家 ingawants 就 Dôen Henri 荷葉邊棉質襯衫（淺黃）發來私信，正文在站內。<span class="key star">私信</span></p><div class="meta">主题：New message about Dôen Henri Ruffled Cotton Blouse - Light Yellow</div></article>
+    <article class="card star" data-top data-level="star" data-levels="star" data-text="xzxteclz1214@icloud.com Order update for Red wing 875 work boots 訂單更新：Red Wing 875 工作靴已送達，買家需在 2 天內確認收貨（「Everything is OK」按鈕），逾期未確認請留意。 订单更新 已送達 · 待買家確認 店铺 kopiuierlla 窗口 GB240805-12 会员 ID 220756318" data-email="xzxteclz1214@icloud.com" data-shop="kopiuierlla" data-window="GB240805-12" data-member="220756318" data-subject="Order update for Red wing 875 work boots" data-date-utc="2026-12-04 14:56:30 UTC" data-new="1"><div class="card-top"><span class="tag kind">⭐ 订单更新</span><span class="acct">xzxteclz1214@icloud.com</span><span class="when">12-04 22:56</span></div><div class="shopmeta">店铺 <b>kopiuierlla</b><span class="sep">·</span>窗口 <b>GB240805-12</b><span class="sep">·</span>会员 ID <b>220756318</b></div><p class="summary">訂單更新：Red Wing 875 工作靴已送達，買家需在 2 天內確認收貨（「Everything is OK」按鈕），逾期未確認請留意。<span class="key star">已送達 · 待買家確認</span></p><div class="meta">主题：Order update for Red wing 875 work boots</div></article>
     <article class="card star" data-top data-level="star" data-levels="star" data-text="wy6532075@163.com You've sold an item on Vinted 售出：買家 judeherb 以 £27.00 購買 Whale shark jellycat（Jellycat 鯨鯊玩偶），請在 5 天內寄出。 售出 售出 £27.00 店鋪 keeperviewe 窗口 IXGB260916-1 會員 ID 3186927454" data-email="wy6532075@163.com" data-shop="keeperviewe" data-window="IXGB260916-1" data-member="3186927454" data-subject="You've sold an item on Vinted" data-date-utc="2026-12-04 14:24:33 UTC" data-new="1"><div class="card-top"><span class="tag kind">⭐ 售出</span><span class="acct">wy6532075@163.com</span><span class="when">12-04 22:24</span></div><div class="shopmeta">店鋪 <b>keeperviewe</b><span class="sep">·</span>窗口 <b>IXGB260916-1</b><span class="sep">·</span>會員 ID <b>3186927454</b></div><p class="summary">售出：買家 judeherb 以 £27.00 購買 Whale shark jellycat（Jellycat 鯨鯊玩偶），請在 5 天內寄出。<span class="key star">售出 £27.00</span></p><div class="meta">主题：You've sold an item on Vinted</div></article>
     <article class="card star" data-top data-level="star" data-levels="star" data-text="hxuelili1222@163.com New offer for Reiss grey overcoat with scarf 出价：买家 melt513 出价 $96 购买 Reiss grey overcoat with scarf（原价 $160，约 60%）。 买家出价 出价 $96（原价 $160） 店铺 tannergrail 窗口 GB241008-T-17 收件 tanner-grail0m@icloud.com" data-email="hxuelili1222@163.com" data-shop="tannergrail" data-window="GB241008-T-17" data-member="" data-subject="New offer for Reiss grey overcoat with scarf" data-date-utc="2026-12-04 13:49:13 UTC" data-recipient="tanner-grail0m@icloud.com"><div class="card-top"><span class="tag kind">⭐ 买家出价</span><span class="acct">hxuelili1222@163.com</span><span class="when">12-04 21:49</span></div><div class="shopmeta">店铺 <b>tannergrail</b><span class="sep">·</span>窗口 <b>GB241008-T-17</b><span class="sep">·</span>收件 <b>tanner-grail0m@icloud.com</b></div><p class="summary">出价：买家 melt513 出价 $96 购买 Reiss grey overcoat with scarf（原价 $160，约 60%）。<span class="key star">出价 $96（原价 $160）</span></p><div class="meta">主题：New offer for Reiss grey overcoat with scarf</div></article>
     <article class="card star" data-top data-level="star" data-levels="star" data-text="wy6532075@163.com You&#x27;ve got a new message Vinted 客服發來消息（主題：包裹一個月前已送達，買家……），正文請到站內查看。 客服 客服新消息 店铺 bichhmonpas 窗口 GB20250729-13 会员 ID 282210782" data-email="wy6532075@163.com" data-shop="bichhmonpas" data-window="GB20250729-13" data-member="282210782" data-subject="You&#x27;ve got a new message" data-date-utc="2026-12-04 13:32:49 UTC"><div class="card-top"><span class="tag kind">⭐ 客服</span><span class="acct">wy6532075@163.com</span><span class="when">12-04 21:32</span></div><div class="shopmeta">店铺 <b>bichhmonpas</b><span class="sep">·</span>窗口 <b>GB20250729-13</b><span class="sep">·</span>会员 ID <b>282210782</b></div><p class="summary">Vinted 客服發來消息（主題：包裹一個月前已送達，買家……），正文請到站內查看。<span class="key star">客服新消息</span></p><div class="meta">主题：You&#x27;ve got a new message</div></article>
@@ -1298,6 +1307,8 @@ data-extra-list="hxuelili1222@163.com、hxuelili123@163.com、wy6532075@163.com�
     <h2 class="sec">本期展示条目一览 <span class="cnt">292 条 · 仅 72 小时内 · 按日期折叠</span></h2>
     <p class="sec-note">同样按日期分组：点日期条展开 / 收起，展开后在组内滚动查看，不用把整页拉长。</p>
     <div class="listbox" id="allbox">
+<div class="row" data-top data-level="star" data-levels="star" data-text="hxuelili1222@163.com New message about Dôen Henri Ruffled Cotton Blouse - Light Yellow 買家 ingawants 就 Dôen Henri 荷葉邊棉質襯衫（淺黃）發來私信，正文在站內。 买家消息 私信 店铺 lardetkelsen 窗口 GB250510-7 会员 ID 269327942" data-email="hxuelili1222@163.com" data-shop="lardetkelsen" data-window="GB250510-7" data-member="269327942" data-subject="New message about Dôen Henri Ruffled Cotton Blouse - Light Yellow" data-date-utc="2026-12-04 15:55:14 UTC" data-new="1"><span class="a">hxuelili1222@163.com</span><span class="s">New message about Dôen Henri Ruffled Cotton Blouse - Light Yellow</span><span class="n">私信</span><span class="shop">店铺 lardetkelsen</span><span class="win">窗口 GB250510-7</span><span class="d">⭐ 12-04 23:55</span></div>
+<div class="row" data-top data-level="star" data-levels="star" data-text="xzxteclz1214@icloud.com Order update for Red wing 875 work boots 訂單更新：Red Wing 875 工作靴已送達，買家需在 2 天內確認收貨（「Everything is OK」按鈕），逾期未確認請留意。 订单更新 已送達 · 待買家確認 店铺 kopiuierlla 窗口 GB240805-12 会员 ID 220756318" data-email="xzxteclz1214@icloud.com" data-shop="kopiuierlla" data-window="GB240805-12" data-member="220756318" data-subject="Order update for Red wing 875 work boots" data-date-utc="2026-12-04 14:56:30 UTC" data-new="1"><span class="a">xzxteclz1214@icloud.com</span><span class="s">Order update for Red wing 875 work boots</span><span class="n">已送達 · 待買家確認</span><span class="shop">店铺 kopiuierlla</span><span class="win">窗口 GB240805-12</span><span class="d">⭐ 12-04 22:56</span></div>
 <div class="row" data-top data-level="star" data-levels="star" data-text="wy6532075@163.com You've sold an item on Vinted 售出：買家 judeherb 以 £27.00 購買 Whale shark jellycat（Jellycat 鯨鯊玩偶），請在 5 天內寄出。 售出 售出 £27.00 店鋪 keeperviewe 窗口 IXGB260916-1 會員 ID 3186927454" data-email="wy6532075@163.com" data-shop="keeperviewe" data-window="IXGB260916-1" data-member="3186927454" data-subject="You've sold an item on Vinted" data-date-utc="2026-12-04 14:24:33 UTC" data-new="1"><span class="a">wy6532075@163.com</span><span class="s">You've sold an item on Vinted</span><span class="n">售出 £27.00</span><span class="shop">店鋪 keeperviewe</span><span class="win">窗口 IXGB260916-1</span><span class="d">⭐ 12-04 22:24</span></div>
 <div class="row" data-top data-level="star" data-levels="star" data-text="hxuelili1222@163.com New offer for Reiss grey overcoat with scarf 出价：买家 melt513 出价 $96 购买 Reiss grey overcoat with scarf（原价 $160，约 60%）。 买家出价 出价 $96（原价 $160） 店铺 tannergrail 窗口 GB241008-T-17 收件 tanner-grail0m@icloud.com" data-email="hxuelili1222@163.com" data-shop="tannergrail" data-window="GB241008-T-17" data-member="" data-subject="New offer for Reiss grey overcoat with scarf" data-date-utc="2026-12-04 13:49:13 UTC" data-recipient="tanner-grail0m@icloud.com"><span class="a">hxuelili1222@163.com</span><span class="s">New offer for Reiss grey overcoat with scarf</span><span class="n">出价 $96（原价 $160）</span><span class="shop">店铺 tannergrail</span><span class="win">窗口 GB241008-T-17</span><span class="rcpt">收件 tanner-grail0m@icloud.com</span><span class="d">⭐ 12-04 21:49</span></div>
 <div class="row" data-top data-level="star" data-levels="star" data-text="wy6532075@163.com You&#x27;ve got a new message Vinted 客服發來消息（主題：包裹一個月前已送達，買家……），正文請到站內查看。 客服 客服新消息 店铺 bichhmonpas 窗口 GB20250729-13 会员 ID 282210782" data-email="wy6532075@163.com" data-shop="bichhmonpas" data-window="GB20250729-13" data-member="282210782" data-subject="You&#x27;ve got a new message" data-date-utc="2026-12-04 13:32:49 UTC"><span class="a">wy6532075@163.com</span><span class="s">You&#x27;ve got a new message</span><span class="n">客服新消息</span><span class="shop">店铺 bichhmonpas</span><span class="win">窗口 GB20250729-13</span><span class="d">⭐ 12-04 21:32</span></div>
@@ -2240,7 +2251,8 @@ var SECTIONS = [
 var SECMAP = {}; SECTIONS.forEach(function(s){ SECMAP[s.id] = s; });
 var ZONES = [
   { id:'A', name:'优先处理', icon:'star', secs:['sold','label','message','offer','reminder'], dated:true },
-  { id:'B', name:'异常处理', icon:'alert', secs:['anomaly','unmatched'], dated:true },
+  { id:'U', name:'未匹配记录', icon:'searchx', secs:['unmatched'], dated:false, module:true },
+  { id:'B', name:'异常处理', icon:'alert', secs:['anomaly'], dated:true },
   { id:'C', name:'普通通知', icon:'inbox', secs:['pay','fav','other'], dated:false }
 ];
 function zoneOfSec(sec){ for (var i=0;i<ZONES.length;i++) if (ZONES[i].secs.indexOf(sec)>=0) return ZONES[i].id; return 'C'; }
@@ -2381,7 +2393,7 @@ function statusOk(r){
 }
 function qfOk(r){
   if (qf === 'prio') return r.zone === 'A';
-  if (qf === 'anom') return r.zone === 'B';
+  if (qf === 'anom') return r.zone === 'B' || r.zone === 'U';
   if (qf === 'today') return r.dk === TODAY_KEY;
   if (qf === 'stale') return !doneSet.has(r.key) && ageHours(r) > 48;
   return true;
@@ -2536,6 +2548,41 @@ function dateGroupHtml(zone, dk, zrecs){
   }
   return h + '</div>';
 }
+function unmatchedModuleHtml(zone, zr, pend, dn){
+  var vis = sortRecs2(zr.filter(visOk), 'unmatched');
+  var gkey = 'U||unmatched';
+  var shown = showAllSet.has(gkey) ? vis : vis.slice(0, TYPE_LIMIT);
+  var h = '<section class="zone zU" id="zone-U">';
+  h += '<div class="zone-head">' +
+    '<span class="zic">' + ic(zone.icon, 19) + '</span>' +
+    '<span><h2>' + zone.name + '（' + zr.length + '）</h2><div class="zsub">店铺名与窗口名均未匹配</div></span>' +
+    '<span class="sp"></span>' +
+    '<span class="zcount"><b' + (pend ? ' class="redn"' : '') + '>' + pend + '</b> 待处理 · ' + dn + ' 已处理</span>' +
+    (pend ? '<span class="pill red"><i></i>' + pend + ' 条未匹配待处理</span>' : '') +
+    '</div>';
+  h += '<div class="zone-body">';
+  if (!zr.length){
+    h += '<div class="empty">暂无未匹配记录</div>';
+  } else if (!vis.length){
+    h += '<div class="empty">暂无符合当前筛选的任务</div>';
+  } else {
+    var selVis = vis.filter(function(r){ return selSet.has(r.key); });
+    h += '<div class="tgroup tg-unmatched"><div class="ttools"><label class="selall"><input type="checkbox" data-selall="' + gkey + '"' +
+      (selVis.length === vis.length ? ' checked' : '') + '> 全选</label>' + sortSelect('unmatched');
+    if (selVis.length){
+      var allDone = selVis.every(function(r){ return doneSet.has(r.key); });
+      h += '<button type="button" class="bbtn" data-bulk="' + gkey + '">' +
+        (allDone ? '批量恢复未处理' : '批量标记已处理') + '（' + selVis.length + '）</button>';
+    }
+    h += '</div>';
+    shown.forEach(function(r){ h += cardHtml(r); });
+    if (vis.length > shown.length)
+      h += '<button type="button" class="showall" data-showall="' + gkey + '">显示全部 ' + vis.length + ' 条（还有 ' + (vis.length - shown.length) + ' 条）</button>';
+    h += '</div>';
+  }
+  h += '</div></section>';
+  return h;
+}
 function renderZones(){
   var host = document.getElementById('typeView');
   var h = '';
@@ -2546,6 +2593,7 @@ function renderZones(){
     var open = zoneOpen(zone.id);
     var visN = zr.filter(visOk).length;
     if ((query || qf !== 'all') && !visN) return;
+    if (zone.module){ h += unmatchedModuleHtml(zone, zr, pend, dn); return; }
     h += '<section class="zone z' + zone.id + '" id="zone-' + zone.id + '">';
     h += '<button type="button" class="zone-head" data-toggle="zone:' + zone.id + '">' +
       '<span class="zic">' + ic(zone.icon, 19) + '</span>' +
@@ -2621,12 +2669,13 @@ function renderKpis(){
   var total = records.length;
   var pend = total - dn;
   var prioPend = zoneRecs('A').filter(function(r){ return !doneSet.has(r.key); }).length;
-  var anomPend = zoneRecs('B').filter(function(r){ return !doneSet.has(r.key); }).length;
+  var anomPend = zoneRecs('B').concat(secRecs('unmatched')).filter(function(r){ return !doneSet.has(r.key); }).length;
   var todayN = records.filter(function(r){ return r.dk === TODAY_KEY; }).length;
   document.getElementById('kPending').textContent = pend;
   document.getElementById('kPendingSub').textContent = '共 ' + total + ' 条任务';
   document.getElementById('kPrio').textContent = prioPend;
   document.getElementById('kAnom').textContent = anomPend;
+  document.getElementById('kAnomSub').innerHTML = '封禁 · 隐藏 · 限制 · 未匹配<br>其中未匹配 ' + secRecs('unmatched').length + ' 条';
   document.getElementById('kToday').textContent = todayN;
   document.getElementById('kTodaySub').textContent = REF.md.replace('-', '月') + '日（北京时间）';
   document.getElementById('kDone').textContent = dn;
@@ -2646,7 +2695,7 @@ function renderAlerts(){
     var info = dlInfo(r);
     return info && info.ts - REF_TS <= 24 * 3600 * 1000;
   }).sort(function(a, b){ return dlInfo(a).ts - dlInfo(b).ts; });
-  var newRed = zoneRecs('B').filter(function(r){ return r.dk === TODAY_KEY; }).length;
+  var newRed = zoneRecs('B').concat(zoneRecs('U')).filter(function(r){ return r.dk === TODAY_KEY; }).length;
   if (!exp.length && !newRed){ bar.hidden = true; bar.innerHTML = ''; return; }
   var h = '<span class="ab-ic">' + ic('bellring', 15) + '</span><b>提醒</b>';
   exp.slice(0, 6).forEach(function(r){
@@ -2746,6 +2795,7 @@ function gotoRow(key){
     wb.open['typeC:' + r.sec] = true;
   }
   showAllSet.add(r.zone + '|' + (r.zone === 'C' ? '' : r.dk) + '|' + r.sec);
+  if (r.sec === 'unmatched') showAllSet.add('U||unmatched');
   saveWb(); renderAll();
   var rows = document.querySelectorAll('[data-row]'), target = null;
   Array.prototype.forEach.call(rows, function(el){ if (el.getAttribute('data-row') === key) target = el; });
@@ -2819,7 +2869,7 @@ document.addEventListener('click', function(e){
   if (kp){
     var which = kp.getAttribute('data-kpi');
     if (which === 'prio') gotoZone('A');
-    else if (which === 'anom') gotoZone('B');
+    else if (which === 'anom') gotoZone('U');
     else if (which === 'today'){ qf = 'today'; renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
     else if (which === 'done'){ wb.status = 'done'; document.getElementById('statusSel').value = 'done'; saveWb(); renderAll(); }
     else { qf = 'all'; wb.status = 'undone'; document.getElementById('statusSel').value = 'undone'; saveWb(); renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
