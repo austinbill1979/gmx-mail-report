@@ -1,12 +1,33 @@
 <!doctype html>
 <!--
 ════════════════════════════════════════════════════════════════════════════════
-UPDATE GUIDE — 后续轮次（每日全量 / 盘中快讯）更新本页时必读（v3.23）
+UPDATE GUIDE — 后续轮次（每日全量 / 盘中快讯）更新本页时必读（v3.24）
 ════════════════════════════════════════════════════════════════════════════════
-本页架构：极简客服任务工作台（单页）：顶部标题栏 + 任务统计栏 + 搜索筛选工具栏
-+ 吸顶分类快捷导航 + 按客服处理顺序排列的任务分区 + 右侧详情抽屉 + 系统信息弹窗。
+本页架构：极简客服任务工作台（单页）：顶部标题栏 + 任务统计栏 + 提醒栏（v3.24 新增，
+#alertbar，无提醒时 hidden）+ 搜索筛选工具栏 + 吸顶分类快捷导航 + 按客服处理顺序
+排列的任务分区 + 右侧详情抽屉 + 系统信息弹窗。
 邮件行仍以 HTML 形式「服务端渲染」在本文件里，JS 只读 DOM 渲染各视图，不要改成
 JS 内嵌 JSON 渲染，否则每日/盘中更新流程会断。
+
+v3.24 四项（只加展示层，不改分区顺序 / 字段 / 数据架构，新增邮件照旧只改行数据）：
+① 等级徽章：每行按自身 data-level 显示药丸徽章 + 左侧 3px 色边（lvOf/lvBadge）：
+red=「异常」#DC2626、star=「优先」#D97706、white/fav=「收藏」#2563EB、其余=「其他」
+#64748B；徽章在首列（勾选框旁），不改变行高（44–48px）与业务分区归属。
+② 提醒栏 #alertbar（renderAlerts 渲染时从 DOM 实时算）：24 小时内到期的面单
+（店名 + 北京截止时间，点击跳到面单分区对应行并闪烁）+ 今日新增异常条数
+（点击跳异常分区）；两项皆无则整栏隐藏。面单行内截止徽章（dlBadge）：截止时间
+只由 dlInfo 从行内既有 subject/note/summary 文本解析（use by DD/MM/YYYY 英国格式、
+带 AM/PM 为美国 MM/DD/YYYY、或中文「…前寄出」），原文时间按伦敦时间（冬令时
+=UTC）换算北京（+8h）展示「今晚 HH:MM 到期」/「距到期 XhYm」；解析不到就不显示，
+绝不编造时间。不做「今日」行徽章（日期分层已覆盖）。
+③ 日期分层：每个业务分区内按北京日期分组（bjDateKey 按 data-date-utc 的 ts 换算，
+不硬编码日期，新行自动进组）；组头「MM-DD 今天/昨天（N 条）」，组按日期倒序、
+组内沿用当前排序（默认时间倒序）；组头点击折叠，状态存独立键
+gmx-date-groups-v1（不复用 gmx-daily-done-v1，也不并入 gmx-workbench-ui-v1）；
+搜索/筛选下分组照常，空组不渲染。
+④ 图标：分区标题与导航 chip 带单色线性 SVG（SECTIONS 的 icon 字段，ic() 渲染，
+stroke=currentColor）：售出 tag / 面单 package / 消息 msg / 出价 hand / 提醒 bell /
+异常 alert / 未匹配 help / 付款 wallet / 收藏 heart / 其他 file。
 
 
 全部行元素放在文末的隐藏数据源容器 <div id="datasrc" hidden> 里，按原有分区顺序：
@@ -66,7 +87,7 @@ localStorage 键 gmx-daily-done-v1；函数 itemKey / itemNote / itemZone /
 saveDone 与其后的 provKey→stageKey→dupKey→finalKey→byKey 消歧链必须 verbatim 保留
 （已处理标记靠它跨期有效）；kindFromText 的分类口径不许改。
 分区展开/收起、视图模式、排序偏好存另一个键 gmx-workbench-ui-v1，不要复用
-gmx-daily-done-v1。
+gmx-daily-done-v1；日期组折叠状态存第三个键 gmx-date-groups-v1（见上文 ③）。
 复制摘要由 buildDigest() 运行时从行集合生成；CSV 由 exportCSV() 从行集合生成，
 两者都不许再改回写死数组。
 
@@ -132,6 +153,16 @@ border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted);line-hei
 #statsbar .stat.red b{color:var(--err)}
 #statsbar .stat .sub{color:var(--faint);font-size:12px}
 
+/* ============ 提醒栏（v3.24：有提醒才显示，单行约 28px） ============ */
+#alertbar{display:flex;align-items:center;flex-wrap:wrap;gap:2px 18px;padding:4px 28px;
+background:#FFFBEB;border-bottom:1px solid #FDE9C0;font-size:12.5px;line-height:20px;color:#92400E}
+#alertbar[hidden]{display:none}
+#alertbar .ab-ic{display:inline-flex;color:#D97706}
+.ab-item{display:inline-flex;align-items:center;gap:5px;color:#92400E;font-size:12.5px;padding:0;text-align:left}
+.ab-item:hover{text-decoration:underline}
+.ab-item b{font-weight:650}
+.ab-item.ab-red{color:#B91C1C}
+
 /* ============ 搜索筛选工具栏 ============ */
 #toolbar{display:flex;align-items:center;gap:10px;padding:5px 28px;background:var(--surface);border-bottom:1px solid var(--line)}
 .searchbox{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:7px;
@@ -183,16 +214,16 @@ main{padding:6px 28px 56px}
 .trow.thead{min-height:32px;cursor:default;background:#FBFCFE;font-size:12px;color:var(--muted);font-weight:600}
 .trow.thead:hover{background:#FBFCFE}
 .trow input[type="checkbox"]{width:15px;height:15px;accent-color:var(--brand);cursor:pointer}
-.cols-sold{grid-template-columns:26px 140px 165px minmax(170px,1fr) 115px 100px 96px 128px}
-.cols-label{grid-template-columns:26px 140px 165px minmax(170px,1fr) 148px minmax(110px,.65fr) 96px 128px}
-.cols-message{grid-template-columns:26px 140px 165px minmax(150px,1fr) 128px minmax(110px,.75fr) 96px 128px}
-.cols-offer{grid-template-columns:26px 140px 165px minmax(170px,1fr) 90px 90px 72px 96px 128px}
-.cols-reminder{grid-template-columns:26px 140px 165px minmax(170px,1fr) minmax(150px,.8fr) 96px 128px}
-.cols-anomaly{grid-template-columns:26px 140px 165px 118px minmax(190px,1fr) 96px 128px}
-.cols-unmatched{grid-template-columns:26px 120px 165px 104px minmax(170px,1fr) 175px 96px 128px}
-.cols-pay{grid-template-columns:26px 140px 165px minmax(160px,1fr) minmax(130px,.7fr) 100px 96px 128px}
-.cols-fav{grid-template-columns:26px 140px 165px minmax(170px,1fr) 110px 100px 96px 128px}
-.cols-other{grid-template-columns:26px 140px 165px minmax(170px,1fr) minmax(150px,.8fr) 96px 128px}
+.cols-sold{grid-template-columns:76px 140px 165px minmax(170px,1fr) 115px 100px 96px 128px}
+.cols-label{grid-template-columns:76px 140px 165px minmax(170px,1fr) 148px minmax(110px,.65fr) 96px 128px}
+.cols-message{grid-template-columns:76px 140px 165px minmax(150px,1fr) 128px minmax(110px,.75fr) 96px 128px}
+.cols-offer{grid-template-columns:76px 140px 165px minmax(170px,1fr) 90px 90px 72px 96px 128px}
+.cols-reminder{grid-template-columns:76px 140px 165px minmax(170px,1fr) minmax(150px,.8fr) 96px 128px}
+.cols-anomaly{grid-template-columns:76px 140px 165px 118px minmax(190px,1fr) 96px 128px}
+.cols-unmatched{grid-template-columns:76px 120px 165px 104px minmax(170px,1fr) 175px 96px 128px}
+.cols-pay{grid-template-columns:76px 140px 165px minmax(160px,1fr) minmax(130px,.7fr) 100px 96px 128px}
+.cols-fav{grid-template-columns:76px 140px 165px minmax(170px,1fr) 110px 100px 96px 128px}
+.cols-other{grid-template-columns:76px 140px 165px minmax(170px,1fr) minmax(150px,.8fr) 96px 128px}
 .c{min-width:0}
 .shopname{font-weight:600}
 .winwrap{display:inline-flex;align-items:center;gap:5px}
@@ -217,6 +248,38 @@ main{padding:6px 28px 56px}
 .doneflag{display:inline-flex;align-items:center;gap:4px;color:var(--ok);font-size:12.5px;font-weight:600}
 .kindtag{display:inline-block;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 7px;white-space:nowrap}
 .kindtag.red{color:var(--err);border-color:#F3C2C2}
+
+/* ============ v3.24：等级徽章 + 左侧色边 / 截止徽章 / 日期组头 / 分区图标 ============ */
+.trow{border-left:3px solid transparent}
+.trow.lvrow-red{border-left-color:#DC2626}
+.trow.lvrow-star{border-left-color:#D97706}
+.trow.lvrow-fav{border-left-color:#2563EB}
+.trow.lvrow-other{border-left-color:#64748B}
+.srow{border-left:3px solid transparent}
+.srow.lvrow-red{border-left-color:#DC2626}
+.srow.lvrow-star{border-left-color:#D97706}
+.srow.lvrow-fav{border-left-color:#2563EB}
+.srow.lvrow-other{border-left-color:#64748B}
+.trow .c.firstcell{display:flex;align-items:center;gap:6px}
+.lvpill{display:inline-flex;align-items:center;font-size:11px;font-weight:650;line-height:1;
+padding:3px 7px;border-radius:999px;white-space:nowrap;flex:none}
+.lvpill.lv-red{background:#FEF2F2;color:#DC2626}
+.lvpill.lv-star{background:#FFFBEB;color:#D97706}
+.lvpill.lv-fav{background:#EFF6FF;color:#2563EB}
+.lvpill.lv-other{background:#F1F5F9;color:#64748B}
+.dlpill{display:inline-flex;align-items:center;font-size:11px;font-weight:650;line-height:1;
+padding:3px 7px;border-radius:999px;white-space:nowrap;margin-left:6px;background:#F1F5F9;color:#475569}
+.dlpill.urg{background:#FEF2F2;color:#DC2626}
+.secic{display:inline-flex;align-items:center;color:var(--muted);margin-right:7px;vertical-align:-3px}
+.chip .chipic{display:inline-flex;align-items:center;color:var(--muted)}
+.dgroup-head{display:flex;align-items:center;gap:7px;width:100%;height:32px;padding:0 12px;
+background:#F8FAFC;border-bottom:1px solid var(--line-soft);font-size:12.5px;color:var(--muted);text-align:left;cursor:pointer}
+.dgroup-head:hover{background:#F1F5F9}
+.dgroup-head .dg-chev{display:inline-flex;color:var(--faint)}
+.dgroup-head .dg-date{font-weight:650;color:var(--text)}
+.dgroup-head .dg-tag{color:#D97706;font-weight:600}
+.trow.flash,.srow.flash{animation:rowflash 1.8s ease}
+@keyframes rowflash{0%,55%{background:#FEF3C7}100%{background:transparent}}
 
 /* ============ 按店铺聚合 ============ */
 .shopgroup{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
@@ -297,7 +360,7 @@ opacity:0;pointer-events:none;transition:.2s;z-index:80;box-shadow:0 12px 30px r
 
 /* 窄屏：表格行改为流式换行，避免横向滚动 */
 @media (max-width:900px){
-#topbar,#statsbar,#toolbar,#catnav{padding-left:16px;padding-right:16px}
+#topbar,#statsbar,#toolbar,#catnav,#alertbar{padding-left:16px;padding-right:16px}
 #toolbar{flex-wrap:wrap}
 #toolbar .searchbox{flex:1 1 100%}
 .seg button{padding:5px 9px}
@@ -314,6 +377,7 @@ main{padding:6px 16px 48px}
 @media (prefers-reduced-motion: reduce){
 .drawer,.scrim,.toast{transition:none}
 .drawer.on{animation:none}
+.trow.flash,.srow.flash{animation:none}
 }
 
 </style>
@@ -341,6 +405,8 @@ main{padding:6px 16px 48px}
 <span class="stat"><b id="stToday">–</b>今日新增</span>
 <span class="stat red"><b id="stAnomaly">–</b>异常通知</span>
 </div>
+
+<div id="alertbar" hidden></div>
 
 <div id="toolbar">
 <label class="searchbox"><span id="searchIcon"></span><input id="q" type="search" placeholder="搜索店铺 / 窗口 / 商品 / 买家 / 邮箱 / 主题" autocomplete="off"></label>
@@ -647,6 +713,8 @@ data-extra-list="hxuelili1222@163.com、hxuelili123@163.com、wy6532075@163.com�
     <article class="card star" data-top data-level="star" data-levels="star" data-text="wy6532075@163.com New offer for Dôen Women’s White V-Neck Blouse 买家 lelking84 出价 £100.29 求购 Dôen Women’s White V-Neck Blouse（原价 £120.00）。 买家出价 出价 £100.29 vs £120.00 店铺 lands_croaky.0b 窗口 GB240912-M-12 会员 ID 228604978" data-email="wy6532075@163.com" data-shop="lands_croaky.0b" data-window="GB240912-M-12" data-member="228604978" data-subject="New offer for Dôen Women’s White V-Neck Blouse" data-date-utc="2026-12-01 05:59:00 UTC"><div class="card-top"><span class="tag kind">⭐ 买家出价</span><span class="acct">wy6532075@163.com</span><span class="when">12-01 13:59</span></div><div class="shopmeta">店铺 <b>lands_croaky.0b</b><span class="sep">·</span>窗口 <b>GB240912-M-12</b><span class="sep">·</span>会员 ID <b>228604978</b></div><p class="summary">买家 lelking84 出价 £100.29 求购 Dôen Women’s White V-Neck Blouse（原价 £120.00）。<span class="key star">出价 £100.29 vs £120.00</span></p><div class="meta">主题：New offer for Dôen Women’s White V-Neck Blouse</div></article>
     <article class="card star" data-top data-level="star" data-levels="star" data-text="waldomadr.tolomei@gmx.com Cou Cou Intimates V-neck long-sleeve top in white shipping label – use by 07/12/2026 16:11 Cou Cou Intimates 白色 V 领长袖上衣面单已出，须在 07/12/2026 16:11 前寄出（追踪码 YD080701296GB）。 发货面单 面单截止 07/12/2026 16:11 店铺 waldotolo 窗口 20251208-16-22 会员 ID 316566342" data-email="waldomadr.tolomei@gmx.com" data-shop="waldotolo" data-window="20251208-16-22" data-member="316566342" data-subject="Cou Cou Intimates V-neck long-sleeve top in white shipping label – use by 07/12/2026 16:11" data-date-utc="2026-12-01 01:06:00 UTC"><div class="card-top"><span class="tag kind">⭐ 发货面单</span><span class="acct">waldomadr.tolomei@gmx.com</span><span class="when">12-01 09:06</span></div><div class="shopmeta">店铺 <b>waldotolo</b><span class="sep">·</span>窗口 <b>20251208-16-22</b><span class="sep">·</span>会员 ID <b>316566342</b></div><p class="summary">Cou Cou Intimates 白色 V 领长袖上衣面单已出，须在 07/12/2026 16:11 前寄出（追踪码 YD080701296GB）。<span class="key star">面单截止 07/12/2026 16:11</span></p><div class="meta">主题：Cou Cou Intimates V-neck long-sleeve top in white shipping label – use by 07/12/2026 16:11</div></article>
     <article class="card star" data-top data-level="star" data-levels="star" data-text="xzxteclz1214@icloud.com New offer for Lemaire Down Jacket 买家 elbowes999 出价 £100.00 求购 Lemaire 羽绒夹克，原价 £150.00。 买家出价 出价 £100.00 vs £150.00 店铺 censustal 窗口 20260519-01-22 会员 ID 3156749921" data-email="xzxteclz1214@icloud.com" data-shop="censustal" data-window="20260519-01-22" data-member="3156749921" data-subject="New offer for Lemaire Down Jacket" data-date-utc="2026-12-01 01:01:00 UTC"><div class="card-top"><span class="tag kind">⭐ 买家出价</span><span class="acct">xzxteclz1214@icloud.com</span><span class="when">12-01 09:01</span></div><div class="shopmeta">店铺 <b>censustal</b><span class="sep">·</span>窗口 <b>20260519-01-22</b><span class="sep">·</span>会员 ID <b>3156749921</b></div><p class="summary">买家 elbowes999 出价 £100.00 求购 Lemaire 羽绒夹克，原价 £150.00。<span class="key star">出价 £100.00 vs £150.00</span></p><div class="meta">主题：New offer for Lemaire Down Jacket</div></article>
+    <article class="card star" data-top data-level="star" data-levels="star" data-text="hxuelili1222@163.com Cou Cou Intimates pink long sleeved top shipping label – use by 04/12/2026 17:05 面单已出：Cou Cou Intimates 粉色长袖上衣，须在 2026-12-04 17:05 前寄出（原文时间，未换算）。 发货面单 面单 · 寄出截止 04/12/2026 17:05 店铺 aphidcarcass 窗口 审计库未找到" data-email="hxuelili1222@163.com" data-shop="aphidcarcass" data-window="" data-member="" data-subject="Cou Cou Intimates pink long sleeved top shipping label – use by 04/12/2026 17:05" data-date-utc="2026-11-30 11:52:23 UTC"><div class="card-top"><span class="tag kind">⭐ 发货面单</span><span class="acct">hxuelili1222@163.com</span><span class="when">11-30 19:52</span></div><div class="shopmeta">店铺 <b>aphidcarcass</b><span class="sep">·</span>窗口 <b>审计库未找到</b></div><p class="summary">面单已出：Cou Cou Intimates 粉色长袖上衣，须在 2026-12-04 17:05 前寄出（原文时间，未换算）。<span class="key star">面单 · 寄出截止 04/12/2026 17:05</span></p><div class="meta">主题：Cou Cou Intimates pink long sleeved top shipping label – use by 04/12/2026 17:05</div></article>
+    <article class="card star" data-top data-level="star" data-levels="star" data-text="wy6532075@163.com Doen Sebastiane Tiered Maxi Skirt in white shipping label – use by 04/12/2026 16:51 面单已出：Doen Sebastiane 白色层叠长裙，须在 12月04日 16:51 前寄出。 发货面单 面单·寄件截止 12/04 16:51 店铺 baoukiters 窗口 GB250806-2 会员 ID 283549218" data-email="wy6532075@163.com" data-shop="baoukiters" data-window="GB250806-2" data-member="283549218" data-subject="Doen Sebastiane Tiered Maxi Skirt in white shipping label – use by 04/12/2026 16:51" data-date-utc="2026-11-28 01:19:27 UTC"><div class="card-top"><span class="tag kind">⭐ 发货面单</span><span class="acct">wy6532075@163.com</span><span class="when">11-28 09:19</span></div><div class="shopmeta">店铺 <b>baoukiters</b><span class="sep">·</span>窗口 <b>GB250806-2</b><span class="sep">·</span>会员 ID <b>283549218</b></div><p class="summary">面单已出：Doen Sebastiane 白色层叠长裙，须在 12月04日 16:51 前寄出。<span class="key star">面单·寄件截止 12/04 16:51</span></p><div class="meta">主题：Doen Sebastiane Tiered Maxi Skirt in white shipping label – use by 04/12/2026 16:51</div></article>
   </section>
 <section data-sec="red">
     <h2 class="sec">🔴 异常 <span class="cnt">21 条 · 72 小时内</span></h2>
@@ -1023,6 +1091,8 @@ data-extra-list="hxuelili1222@163.com、hxuelili123@163.com、wy6532075@163.com�
 <div class="row" data-top data-level="red" data-levels="red" data-text="wy6532075@163.com You&#x27;ve got a new message 平台通知：Vinted 删除了重复上架的商品（Listing deleted: Duplicate listings），详情在站内。 平台通知 平台动作·重复上架删除 店铺 exabytebabura 窗口 GB240907-M-5 会员 ID 227820204" data-email="wy6532075@163.com" data-shop="exabytebabura" data-window="GB240907-M-5" data-member="227820204" data-subject="You&#x27;ve got a new message" data-date-utc="2026-12-01 02:18:00 UTC"><span class="a">wy6532075@163.com</span><span class="s">You&#x27;ve got a new message</span><span class="n">平台动作·重复上架删除</span><span class="shop">店铺 exabytebabura</span><span class="win">窗口 GB240907-M-5</span><span class="d">🔴 12-01 10:18</span></div>
 <div class="row" data-top data-level="star" data-levels="star" data-text="waldomadr.tolomei@gmx.com Cou Cou Intimates V-neck long-sleeve top in white shipping label – use by 07/12/2026 16:11 Cou Cou Intimates 白色 V 领长袖上衣面单已出，须在 07/12/2026 16:11 前寄出（追踪码 YD080701296GB）。 发货面单 面单截止 07/12/2026 16:11 店铺 waldotolo 窗口 20251208-16-22 会员 ID 316566342" data-email="waldomadr.tolomei@gmx.com" data-shop="waldotolo" data-window="20251208-16-22" data-member="316566342" data-subject="Cou Cou Intimates V-neck long-sleeve top in white shipping label – use by 07/12/2026 16:11" data-date-utc="2026-12-01 01:06:00 UTC"><span class="a">waldomadr.tolomei@gmx.com</span><span class="s">Cou Cou Intimates V-neck long-sleeve top in white shipping label – use by 07/12/2026 16:11</span><span class="n">面单截止 07/12/2026 16:11</span><span class="shop">店铺 waldotolo</span><span class="win">窗口 20251208-16-22</span><span class="d">⭐ 12-01 09:06</span></div>
 <div class="row" data-top data-level="star" data-levels="star" data-text="xzxteclz1214@icloud.com New offer for Lemaire Down Jacket 买家 elbowes999 出价 £100.00 求购 Lemaire 羽绒夹克，原价 £150.00。 买家出价 出价 £100.00 vs £150.00 店铺 censustal 窗口 20260519-01-22 会员 ID 3156749921" data-email="xzxteclz1214@icloud.com" data-shop="censustal" data-window="20260519-01-22" data-member="3156749921" data-subject="New offer for Lemaire Down Jacket" data-date-utc="2026-12-01 01:01:00 UTC"><span class="a">xzxteclz1214@icloud.com</span><span class="s">New offer for Lemaire Down Jacket</span><span class="n">出价 £100.00 vs £150.00</span><span class="shop">店铺 censustal</span><span class="win">窗口 20260519-01-22</span><span class="d">⭐ 12-01 09:01</span></div>
+<div class="row" data-top data-level="star" data-levels="star" data-text="hxuelili1222@163.com Cou Cou Intimates pink long sleeved top shipping label – use by 04/12/2026 17:05 面单已出：Cou Cou Intimates 粉色长袖上衣，须在 2026-12-04 17:05 前寄出（原文时间，未换算）。 发货面单 面单 · 寄出截止 04/12/2026 17:05 店铺 aphidcarcass 窗口 审计库未找到" data-email="hxuelili1222@163.com" data-shop="aphidcarcass" data-window="" data-member="" data-subject="Cou Cou Intimates pink long sleeved top shipping label – use by 04/12/2026 17:05" data-date-utc="2026-11-30 11:52:23 UTC"><span class="a">hxuelili1222@163.com</span><span class="s">Cou Cou Intimates pink long sleeved top shipping label – use by 04/12/2026 17:05</span><span class="n">面单 · 寄出截止 04/12/2026 17:05</span><span class="shop">店铺 aphidcarcass</span><span class="win">窗口 审计库未找到</span><span class="d">⭐ 11-30 19:52</span></div>
+<div class="row" data-top data-level="star" data-levels="star" data-text="wy6532075@163.com Doen Sebastiane Tiered Maxi Skirt in white shipping label – use by 04/12/2026 16:51 面单已出：Doen Sebastiane 白色层叠长裙，须在 12月04日 16:51 前寄出。 发货面单 面单·寄件截止 12/04 16:51 店铺 baoukiters 窗口 GB250806-2 会员 ID 283549218" data-email="wy6532075@163.com" data-shop="baoukiters" data-window="GB250806-2" data-member="283549218" data-subject="Doen Sebastiane Tiered Maxi Skirt in white shipping label – use by 04/12/2026 16:51" data-date-utc="2026-11-28 01:19:27 UTC"><span class="a">wy6532075@163.com</span><span class="s">Doen Sebastiane Tiered Maxi Skirt in white shipping label – use by 04/12/2026 16:51</span><span class="n">面单·寄件截止 12/04 16:51</span><span class="shop">店铺 baoukiters</span><span class="win">窗口 GB250806-2</span><span class="d">⭐ 11-28 09:19</span></div>
     </div>
   </section>
 </div>
@@ -1094,7 +1164,13 @@ var P = {
   chevD:'<path d="m6 9 6 6 6-6"/>',
   mailOpen:'<path d="M21.2 8.4 12 2 2.8 8.4"/><path d="M22 8.4V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.4"/><path d="m12 2 9.2 6.4a2 2 0 0 1-2.4 3.3L12 7l-6.8 4.7a2 2 0 0 1-2.4-3.3Z"/>',
   users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
-  clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'
+  clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  /* v3.24 分区图标：包裹 / 手牌 / 问号 / 钱包 / 文档 */
+  package:'<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="m7.5 4.27 9 5.15"/>',
+  hand:'<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+  help:'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+  wallet:'<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>',
+  file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>'
 };
 function ic(n, s){
   s = s || 16;
@@ -1632,16 +1708,16 @@ function sectionOf(r){
   return 'other';
 }
 var SECTIONS = [
-  { id:'sold',     no:'01', name:'商品售出' },
-  { id:'label',    no:'02', name:'发货面单' },
-  { id:'message',  no:'03', name:'买家消息' },
-  { id:'offer',    no:'04', name:'买家出价' },
-  { id:'reminder', no:'05', name:'订单提醒' },
-  { id:'anomaly',  no:'06', name:'异常通知' },
-  { id:'unmatched',no:'07', name:'未匹配记录' },
-  { id:'pay',      no:'08', name:'付款及提现通知' },
-  { id:'fav',      no:'09', name:'收藏互动' },
-  { id:'other',    no:'10', name:'其他通知' }
+  { id:'sold',     no:'01', name:'商品售出', icon:'tag' },
+  { id:'label',    no:'02', name:'发货面单', icon:'package' },
+  { id:'message',  no:'03', name:'买家消息', icon:'msg' },
+  { id:'offer',    no:'04', name:'买家出价', icon:'hand' },
+  { id:'reminder', no:'05', name:'订单提醒', icon:'bell' },
+  { id:'anomaly',  no:'06', name:'异常通知', icon:'alert' },
+  { id:'unmatched',no:'07', name:'未匹配记录', icon:'help' },
+  { id:'pay',      no:'08', name:'付款及提现通知', icon:'wallet' },
+  { id:'fav',      no:'09', name:'收藏互动', icon:'heart' },
+  { id:'other',    no:'10', name:'其他通知', icon:'file' }
 ];
 records.forEach(function(r){ r.sec = sectionOf(r); });
 function secRecs(id){ return records.filter(function(r){ return r.sec === id; }); }
@@ -1660,6 +1736,14 @@ try {
   }
 } catch(e) {}
 function saveWb(){ try { localStorage.setItem(WB_KEY, JSON.stringify(wb)); } catch(e) {} }
+/* ---------- v3.24：日期组折叠状态（独立键，不复用 gmx-daily-done-v1） ---------- */
+var DG_KEY = 'gmx-date-groups-v1';
+var dgCollapsed = {};
+try {
+  var savedDg = JSON.parse(localStorage.getItem(DG_KEY) || 'null');
+  if (savedDg && typeof savedDg === 'object') dgCollapsed = savedDg;
+} catch(e) {}
+function saveDg(){ try { localStorage.setItem(DG_KEY, JSON.stringify(dgCollapsed)); } catch(e) {} }
 var selSet = new Set();
 var query = '';
 
@@ -1682,9 +1766,76 @@ function deadlineTs(r){
   if (m) return Date.UTC(+m[3], +m[2] - 1, +m[1], +m[4], +m[5]);
   m = txt.match(/(\d{1,2})[/-](\d{1,2})\s+(\d{1,2}):(\d{2})\s*前寄出/);
   if (m) return Date.UTC(REF.y, +m[1] - 1, +m[2], +m[3], +m[4]);
-  m = txt.match(/(\d{1,2})月(\d{1,2})日\s*(\d{1,2}):(\d{2})/);
+  m = txt.match(/(\d{1,2})月(\d{1,2})日\s*(\d{1,2}):(\d{1,2})/);
   if (m) return Date.UTC(REF.y, +m[1] - 1, +m[2], +m[3], +m[4]);
   return null;
+}
+
+/* ---------- v3.24：等级徽章 / 北京日期键 / 面单截止解析 ---------- */
+function lvOf(r){
+  return r.level === 'red' ? 'red' : r.level === 'star' ? 'star'
+    : (r.level === 'white' || r.level === 'fav') ? 'fav' : 'other';
+}
+var LV_LABEL = { red:'异常', star:'优先', fav:'收藏', other:'其他' };
+function lvBadge(r){
+  var lv = lvOf(r);
+  return '<span class="lvpill lv-' + lv + '">' + LV_LABEL[lv] + '</span>';
+}
+function bjKeyFromTs(ts){
+  var d = new Date(ts + 8 * 3600 * 1000);
+  return d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1) + '-' + p2(d.getUTCDate());
+}
+function bjDateKey(r){
+  return r.ts ? bjKeyFromTs(r.ts) : (REF.y + '-' + r.md);
+}
+function groupLabel(dateKey, n){
+  var md = dateKey.slice(5);
+  var a = Date.UTC(+dateKey.slice(0, 4), +md.slice(0, 2) - 1, +md.slice(3, 5));
+  var b = Date.UTC(refBJ.getUTCFullYear(), refBJ.getUTCMonth(), refBJ.getUTCDate());
+  var diff = Math.round((b - a) / 86400000);
+  var tag = diff === 0 ? ' <span class="dg-tag">今天</span>' : (diff === 1 ? ' <span class="dg-tag">昨天</span>' : '');
+  return '<span class="dg-date">' + md + '</span>' + tag + '<span>（' + n + ' 条）</span>';
+}
+/* 截止时间只从行内既有文本解析：use by DD/MM/YYYY（英国格式，两个数都 ≤12 时亦然，
+   与行内中文注记「12/07 前使用」互证）；带 AM/PM 的是美国 MM/DD/YYYY；
+   兜底中文「M/D HH:MM 前寄出」「M月D日 HH:MM」。解析不到返回 null，绝不编造。
+   原文时间为站点本地时间（英国冬令时 = UTC），按 UTC 建时间戳、展示时 +8h 换北京。 */
+function dlInfo(r){
+  var txt = (r.subject || '') + ' ' + (r.note || '') + ' ' + (r.summary || '');
+  var m = txt.match(/use by\s+(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+  var Y, Mo, D, hh, mm;
+  if (m){
+    Y = +m[3]; hh = +m[4]; mm = +m[5];
+    if (m[6]){ Mo = +m[1]; D = +m[2]; hh = hh % 12 + (m[6].toUpperCase() === 'PM' ? 12 : 0); }
+    else if (+m[1] > 12){ Mo = +m[2]; D = +m[1]; }
+    else if (+m[2] > 12){ Mo = +m[1]; D = +m[2]; }
+    else { Mo = +m[2]; D = +m[1]; }
+  } else {
+    m = txt.match(/(\d{1,2})[/-](\d{1,2})\s+(\d{1,2}):(\d{2})\s*前寄出/);
+    if (m){ Y = REF.y; Mo = +m[1]; D = +m[2]; hh = +m[3]; mm = +m[4]; }
+    else {
+      m = txt.match(/(\d{1,2})月(\d{1,2})日\s*(\d{1,2}):(\d{2})/);
+      if (!m) return null;
+      Y = REF.y; Mo = +m[1]; D = +m[2]; hh = +m[3]; mm = +m[4];
+    }
+  }
+  return { ts: Date.UTC(Y, Mo - 1, D, hh, mm) };
+}
+function dlBadge(r){
+  var info = dlInfo(r);
+  if (!info) return '';
+  var diff = info.ts - Date.now();
+  if (diff <= 0) return '';
+  var bj = new Date(info.ts + 8 * 3600 * 1000);
+  var hm = p2(bj.getUTCHours()) + ':' + p2(bj.getUTCMinutes());
+  var txt;
+  if (bjKeyFromTs(info.ts) === bjKeyFromTs(Date.now())){
+    txt = '今晚 ' + hm + ' 到期';
+  } else {
+    var H = Math.floor(diff / 3600000), M = Math.floor((diff % 3600000) / 60000);
+    txt = '距到期 ' + H + 'h' + p2(M) + 'm';
+  }
+  return ' <span class="dlpill' + (diff <= 24 * 3600 * 1000 ? ' urg' : '') + '">' + txt + '</span>';
 }
 function sortRecs2(list, sec){
   var mode = wb.sort[sec] || 'time-desc';
@@ -1726,7 +1877,7 @@ function winCell(r){
 }
 function timeCell(r){ return '<span class="tcell">' + esc(r.time) + '<small>' + esc(dayLabel(r.md)) + '</small></span>'; }
 function amtFmt(v){ return v ? esc(v.cur) + v.amt.toFixed(2) : NONE; }
-function chkCell(r){ return '<input type="checkbox" data-sel="' + esc(r.key) + '"' + (selSet.has(r.key) ? ' checked' : '') + ' aria-label="选择该任务">'; }
+function chkCell(r){ return '<input type="checkbox" data-sel="' + esc(r.key) + '"' + (selSet.has(r.key) ? ' checked' : '') + ' aria-label="选择该任务">' + lvBadge(r); }
 function opsCell(r){
   return doneSet.has(r.key)
     ? '<span class="doneflag">' + ic('check', 13) + '已处理</span><button type="button" class="mini-btn" data-done="' + esc(r.key) + '">恢复</button>'
@@ -1741,7 +1892,7 @@ var COLUMNS = {
       timeCell(r), opsCell(r)]; } },
   label:    { cls:'cols-label', head:['','店铺','窗口','商品','发货期限','面单信息','时间','操作'],
     cells:function(r){ return [chkCell(r), shopCell(r), winCell(r), itemCell(r),
-      r.deadline ? esc(r.deadline) : NONE,
+      (r.deadline ? esc(r.deadline) : NONE) + dlBadge(r),
       '<span class="subcell clamp2">' + esc(r.note || '') + '</span>',
       timeCell(r), opsCell(r)]; } },
   message:  { cls:'cols-message', head:['','店铺','窗口','商品','买家','消息摘要','时间','操作'],
@@ -1789,9 +1940,9 @@ var COLUMNS = {
 function rowHtml(sec, r){
   var col = COLUMNS[sec];
   var cells = col.cells(r);
-  var h = '<div class="trow ' + col.cls + (doneSet.has(r.key) ? ' is-done' : '') + '" data-open="' + esc(r.key) + '">';
+  var h = '<div class="trow ' + col.cls + ' lvrow-' + lvOf(r) + (doneSet.has(r.key) ? ' is-done' : '') + '" data-open="' + esc(r.key) + '">';
   cells.forEach(function(c, i){
-    h += '<span class="c' + (i === cells.length - 1 ? ' opscell' : '') + '">' + c + '</span>';
+    h += '<span class="c' + (i === 0 ? ' firstcell' : '') + (i === cells.length - 1 ? ' opscell' : '') + '">' + c + '</span>';
   });
   return h + '</div>';
 }
@@ -1825,9 +1976,36 @@ function renderNav(){
   SECTIONS.forEach(function(sec){
     var pend = secRecs(sec.id).filter(function(r){ return !doneSet.has(r.key); }).length;
     h += '<button type="button" class="chip' + (pend ? '' : ' zero') + '" data-goto="' + sec.id + '">' +
+         '<span class="chipic">' + ic(sec.icon, 14) + '</span>' +
          sec.name + '<span class="chipn' + (sec.id === 'anomaly' && pend ? ' red' : '') + '">' + pend + '</span></button>';
   });
   document.getElementById('catnav').innerHTML = h;
+}
+/* ---------- v3.24 提醒栏：渲染时从 DOM 记录实时算（24h 内到期面单 + 今日新增异常） ---------- */
+function renderAlerts(){
+  var bar = document.getElementById('alertbar');
+  var now = Date.now();
+  var exp = records.filter(function(r){
+    if (r.sec !== 'label') return false;
+    var info = dlInfo(r);
+    return info && info.ts > now && info.ts - now <= 24 * 3600 * 1000;
+  }).sort(function(a, b){ return dlInfo(a).ts - dlInfo(b).ts; });
+  var tKey = bjKeyFromTs(now), tmKey = bjKeyFromTs(now + 86400000);
+  var newRed = secRecs('anomaly').filter(function(r){ return bjDateKey(r) === tKey; }).length;
+  if (!exp.length && !newRed){ bar.hidden = true; bar.innerHTML = ''; return; }
+  var h = '<span class="ab-ic">' + ic('bell', 14) + '</span>';
+  exp.forEach(function(r){
+    var info = dlInfo(r);
+    var bj = new Date(info.ts + 8 * 3600 * 1000);
+    var hm = p2(bj.getUTCHours()) + ':' + p2(bj.getUTCMinutes());
+    var dk = bjKeyFromTs(info.ts);
+    var when = dk === tKey ? '今晚 ' + hm : (dk === tmKey ? '明天 ' + hm : dk.slice(5) + ' ' + hm);
+    h += '<button type="button" class="ab-item" data-goto-row="' + esc(r.key) + '">面单到期：<b>' +
+         esc(r.shop || r.email) + '</b> · ' + when + ' 到期</button>';
+  });
+  if (newRed) h += '<button type="button" class="ab-item ab-red" data-goto="anomaly">今日新增异常 <b>' + newRed + '</b> 条</button>';
+  bar.innerHTML = h;
+  bar.hidden = false;
 }
 function renderSections(){
   var host = document.getElementById('typeView');
@@ -1843,7 +2021,7 @@ function renderSections(){
     h += '<section class="wb-sec" id="sec-' + sec.id + '">';
     h += '<div class="sec-head"><button type="button" class="chev" data-collapse="' + sec.id + '" aria-label="展开或收起">' +
          ic(collapsed ? 'chevR' : 'chevD', 16) + '</button>';
-    h += '<h2><span class="secno">' + sec.no + '</span>' + sec.name + '</h2>';
+    h += '<h2><span class="secno">' + sec.no + '</span><span class="secic">' + ic(sec.icon, 17) + '</span>' + sec.name + '</h2>';
     h += '<span class="sec-counts"><b>' + pend + '</b> 待处理 · ' + dn + ' 已处理</span><span class="sp"></span>';
     if (vis.length) h += '<label class="selall"><input type="checkbox" data-selall="' + sec.id + '"' +
          (selVis.length === vis.length ? ' checked' : '') + '> 全选</label>';
@@ -1856,7 +2034,22 @@ function renderSections(){
       if (vis.length){
         var col = COLUMNS[sec.id];
         h += '<div class="trow thead ' + col.cls + '">' + col.head.map(function(x){ return '<span>' + x + '</span>'; }).join('') + '</div>';
-        vis.forEach(function(r){ h += rowHtml(sec.id, r); });
+        /* v3.24：按北京日期分组（组日期倒序，组内沿用当前排序）；空组不渲染 */
+        var groups = [], gmap = {};
+        vis.forEach(function(r){
+          var dk = bjDateKey(r);
+          if (!gmap[dk]){ gmap[dk] = { key: dk, rows: [] }; groups.push(gmap[dk]); }
+          gmap[dk].rows.push(r);
+        });
+        groups.sort(function(a, b){ return a.key < b.key ? 1 : (a.key > b.key ? -1 : 0); });
+        groups.forEach(function(g){
+          var gk = sec.id + '|' + g.key;
+          var gClosed = !!dgCollapsed[gk];
+          h += '<button type="button" class="dgroup-head" data-dgroup="' + esc(gk) + '" aria-expanded="' + (gClosed ? 'false' : 'true') + '">' +
+               '<span class="dg-chev">' + ic(gClosed ? 'chevR' : 'chevD', 14) + '</span>' +
+               groupLabel(g.key, g.rows.length) + '</button>';
+          if (!gClosed) g.rows.forEach(function(r){ h += rowHtml(sec.id, r); });
+        });
       } else {
         h += '<div class="empty">' + (all.length ? '该分类下暂无符合当前筛选的任务' : '暂无任务') + '</div>';
       }
@@ -1892,8 +2085,8 @@ function renderShops(){
     h += '<span class="scounts"><b>' + g.pend + '</b> 待处理 · ' + dn + ' 已处理</span></header>';
     g.vis.forEach(function(r){
       var done = doneSet.has(r.key);
-      h += '<div class="srow' + (done ? ' is-done' : '') + '" data-open="' + esc(r.key) + '">' +
-        '<span class="kindtag' + (r.sec === 'anomaly' ? ' red' : '') + '">' + esc(r.kindLabel || r.tagLabel || '通知') + '</span>' +
+      h += '<div class="srow lvrow-' + lvOf(r) + (done ? ' is-done' : '') + '" data-open="' + esc(r.key) + '">' +
+        '<span class="kindtag' + (r.sec === 'anomaly' ? ' red' : '') + '">' + esc(r.kindLabel || r.tagLabel || '通知') + '</span>' + lvBadge(r) +
         '<span class="sitem">' + esc(r.item || r.subject || '') + '</span>' +
         '<span class="stime">' + esc(r.time) + '</span>' +
         '<span class="opscell">' + opsCell(r) + '</span></div>';
@@ -1905,6 +2098,7 @@ function renderShops(){
 function renderAll(){
   records.forEach(function(r){ r.done = doneSet.has(r.key); });
   renderStats();
+  renderAlerts();
   renderNav();
   document.getElementById('viewTypeBtn').classList.toggle('on', wb.view === 'type');
   document.getElementById('viewShopBtn').classList.toggle('on', wb.view === 'shop');
@@ -1962,6 +2156,35 @@ function gotoSection(id){
   var el = document.getElementById('sec-' + id);
   if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
 }
+/* v3.24：提醒栏点面单 → 跳到面单分区对应行（必要时放宽筛选、展开分区与日期组）并闪烁 */
+function gotoRow(key){
+  var r = byRecKey[key];
+  if (!r) return;
+  wb.view = 'type';
+  if (!statusOk(r) || !matchesQ(r)){
+    wb.status = 'all'; query = '';
+    document.getElementById('q').value = '';
+    document.getElementById('statusSel').value = 'all';
+  }
+  wb.collapsed[r.sec] = false;
+  var gk = r.sec + '|' + bjDateKey(r);
+  if (dgCollapsed[gk]){ delete dgCollapsed[gk]; saveDg(); }
+  saveWb();
+  renderAll();
+  var host = document.getElementById('sec-' + r.sec);
+  if (!host) return;
+  var rows = host.querySelectorAll('[data-open]'), target = null;
+  Array.prototype.forEach.call(rows, function(el){
+    if (el.getAttribute('data-open') === key) target = el;
+  });
+  if (target){
+    target.scrollIntoView({ behavior:'smooth', block:'center' });
+    target.classList.add('flash');
+    setTimeout(function(){ target.classList.remove('flash'); }, 1900);
+  } else {
+    host.scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+}
 
 /* ---------- 事件 ---------- */
 document.addEventListener('click', function(e){
@@ -1977,6 +2200,14 @@ document.addEventListener('click', function(e){
   if (bk && !bk.disabled){ bulkToggle(bk.getAttribute('data-bulk')); return; }
   var gt = t.closest('[data-goto]');
   if (gt){ gotoSection(gt.getAttribute('data-goto')); return; }
+  var gr = t.closest('[data-goto-row]');
+  if (gr){ gotoRow(gr.getAttribute('data-goto-row')); return; }
+  var dg = t.closest('[data-dgroup]');
+  if (dg){
+    var gk2 = dg.getAttribute('data-dgroup');
+    if (dgCollapsed[gk2]) delete dgCollapsed[gk2]; else dgCollapsed[gk2] = true;
+    saveDg(); renderAll(); return;
+  }
   if (t.closest('button, input, select, textarea, label, a')) return;
   var op = t.closest('[data-open]');
   if (op) openDrawer(op.getAttribute('data-open'));
