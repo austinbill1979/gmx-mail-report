@@ -32,6 +32,8 @@ A、B 区内部按北京日期分组（bjDateKey 按 data-date-utc 换算，不�
 提醒口径（全部从行内既有数据实时算，绝不编造）：
 · 今日新增：北京日期 = #fleetmeta ref 日期的行显示蓝色「今日新增」标签
   （无可靠 NEW 识别时用此口径，不得把所有未处理标 NEW）。
+· NEW：本次更新中新出现且可可靠识别的邮件，在其两个副本（分区卡片与
+  #allbox 行）上加 data-new="1"，渲染时显示蓝色 NEW 标签；不得给旧邮件加。
 · 待处理时长（以 ref 时刻为今）：>24h 橙「待跟进」、>48h 红橙「长期未处理」
   （仅指未在本工作台标记处理，不代表站内未完成）。
 · 发货时效：dlInfo 只从行内 subject/note/summary 既有文本解析截止（use by
@@ -517,7 +519,7 @@ border-radius:10px;padding:10px 16px;font-size:13.5px;display:flex;gap:14px;alig
 
 <div id="fleetmeta" hidden
 data-checked="2021" data-gmx="2017" data-extra="4" data-ok="2021" data-fail="0"
-data-sampled="6315" data-ref-utc="2026-12-04T13:53:00Z" data-hot="40" data-hot-ref="2026-12-04 13:53 UTC"
+data-sampled="6315" data-ref-utc="2026-12-04T13:53:00Z" data-hot="41" data-hot-ref="2026-12-04T14:43:19Z"
 data-extra-list="hxuelili1222@163.com、hxuelili123@163.com、wy6532075@163.com、xzxteclz1214@icloud.com"></div>
 
 <!-- 数据源：服务端渲染的邮件行（结构与钩子见文件顶部 UPDATE GUIDE），JS 从这里读数据渲染各视图 -->
@@ -941,7 +943,7 @@ main{padding:6px 16px 48px}
 
 <div id="fleetmeta" hidden
 data-checked="2021" data-gmx="2017" data-extra="4" data-ok="2021" data-fail="0"
-data-sampled="6315" data-ref-utc="2026-12-04T13:53:00Z" data-hot="40" data-hot-ref="2026-12-04 13:53 UTC"
+data-sampled="6315" data-ref-utc="2026-12-04T13:53:00Z" data-hot="41" data-hot-ref="2026-12-04T14:43:19Z"
 data-extra-list="hxuelili1222@163.com、hxuelili123@163.com、wy6532075@163.com、xzxteclz1214@icloud.com"></div>
 
 <!-- 数据源：服务端渲染的邮件行（结构与钩子见文件顶部 UPDATE GUIDE），JS 从这里读数据渲染各视图 -->
@@ -955,6 +957,7 @@ data-extra-list="hxuelili1222@163.com、hxuelili123@163.com、wy6532075@163.com�
       <button type="button" class="fold-btn" id="collapseAllStar">全部折叠</button>
     </div>
     <div id="starDateGroups"></div>
+    <article class="card star" data-top data-level="star" data-levels="star" data-text="hxuelili1222@163.com New offer for Reiss grey overcoat with scarf 出价：买家 melt513 出价 $96 购买 Reiss grey overcoat with scarf（原价 $160，约 60%）。 买家出价 出价 $96（原价 $160） 店铺 tannergrail 窗口 GB241008-T-17 收件 tanner-grail0m@icloud.com" data-email="hxuelili1222@163.com" data-shop="tannergrail" data-window="GB241008-T-17" data-member="" data-subject="New offer for Reiss grey overcoat with scarf" data-date-utc="2026-12-04 13:49:13 UTC" data-recipient="tanner-grail0m@icloud.com" data-new="1"><div class="card-top"><span class="tag kind">⭐ 买家出价</span><span class="acct">hxuelili1222@163.com</span><span class="when">12-04 21:49</span></div><div class="shopmeta">店铺 <b>tannergrail</b><span class="sep">·</span>窗口 <b>GB241008-T-17</b><span class="sep">·</span>收件 <b>tanner-grail0m@icloud.com</b></div><p class="summary">出价：买家 melt513 出价 $96 购买 Reiss grey overcoat with scarf（原价 $160，约 60%）。<span class="key star">出价 $96（原价 $160）</span></p><div class="meta">主题：New offer for Reiss grey overcoat with scarf</div></article>
     <article class="card star" data-top data-level="star" data-levels="star" data-text="wy6532075@163.com You&#x27;ve got a new message Vinted 客服發來消息（主題：包裹一個月前已送達，買家……），正文請到站內查看。 客服 客服新消息 店铺 bichhmonpas 窗口 GB20250729-13 会员 ID 282210782" data-email="wy6532075@163.com" data-shop="bichhmonpas" data-window="GB20250729-13" data-member="282210782" data-subject="You&#x27;ve got a new message" data-date-utc="2026-12-04 13:32:49 UTC"><div class="card-top"><span class="tag kind">⭐ 客服</span><span class="acct">wy6532075@163.com</span><span class="when">12-04 21:32</span></div><div class="shopmeta">店铺 <b>bichhmonpas</b><span class="sep">·</span>窗口 <b>GB20250729-13</b><span class="sep">·</span>会员 ID <b>282210782</b></div><p class="summary">Vinted 客服發來消息（主題：包裹一個月前已送達，買家……），正文請到站內查看。<span class="key star">客服新消息</span></p><div class="meta">主题：You&#x27;ve got a new message</div></article>
     <article class="card star" data-top data-level="star" data-levels="star" data-text="wy6532075@163.com Order update for Doen Ashlynn Midi Dress Clementine Daisy Fields 訂單更新：買家 peanutbutter90 已確認收貨 Doen Ashlynn Midi Dress Clementine Daisy Fields，款項將於 12-06 14:27 前自動到賬（原文時間）。 订单更新 買家已收貨 · 12-06 14:27 到賬 店铺 regbarnlett 窗口 GB250606-1 会员 ID 273723208" data-email="wy6532075@163.com" data-shop="regbarnlett" data-window="GB250606-1" data-member="273723208" data-subject="Order update for Doen Ashlynn Midi Dress Clementine Daisy Fields" data-date-utc="2026-12-04 13:28:03 UTC"><div class="card-top"><span class="tag kind">⭐ 订单更新</span><span class="acct">wy6532075@163.com</span><span class="when">12-04 21:28</span></div><div class="shopmeta">店铺 <b>regbarnlett</b><span class="sep">·</span>窗口 <b>GB250606-1</b><span class="sep">·</span>会员 ID <b>273723208</b></div><p class="summary">訂單更新：買家 peanutbutter90 已確認收貨 Doen Ashlynn Midi Dress Clementine Daisy Fields，款項將於 12-06 14:27 前自動到賬（原文時間）。<span class="key star">買家已收貨 · 12-06 14:27 到賬</span></p><div class="meta">主题：Order update for Doen Ashlynn Midi Dress Clementine Daisy Fields</div></article>
     <article class="card star" data-top data-level="star" data-levels="star" data-kind="message" data-text="roderickgfpt.palus@gmx.com You&#x27;ve got a new message 收到一則新私信（提及舊號碼已停用），正文請到站內查看。 买家消息 新私信 店铺 roderpa 窗口 20251205-01-04 会员 ID 315821255" data-email="roderickgfpt.palus@gmx.com" data-shop="roderpa" data-window="20251205-01-04" data-member="315821255" data-subject="You&#x27;ve got a new message" data-date-utc="2026-12-04 13:21:46 UTC"><div class="card-top"><span class="tag kind">⭐ 买家消息</span><span class="acct">roderickgfpt.palus@gmx.com</span><span class="when">12-04 21:21</span></div><div class="shopmeta">店铺 <b>roderpa</b><span class="sep">·</span>窗口 <b>20251205-01-04</b><span class="sep">·</span>会员 ID <b>315821255</b></div><p class="summary">收到一則新私信（提及舊號碼已停用），正文請到站內查看。<span class="key star">新私信</span></p><div class="meta">主题：You&#x27;ve got a new message</div></article>
@@ -1294,6 +1297,7 @@ data-extra-list="hxuelili1222@163.com、hxuelili123@163.com、wy6532075@163.com�
     <h2 class="sec">本期展示条目一览 <span class="cnt">292 条 · 仅 72 小时内 · 按日期折叠</span></h2>
     <p class="sec-note">同样按日期分组：点日期条展开 / 收起，展开后在组内滚动查看，不用把整页拉长。</p>
     <div class="listbox" id="allbox">
+<div class="row" data-top data-level="star" data-levels="star" data-text="hxuelili1222@163.com New offer for Reiss grey overcoat with scarf 出价：买家 melt513 出价 $96 购买 Reiss grey overcoat with scarf（原价 $160，约 60%）。 买家出价 出价 $96（原价 $160） 店铺 tannergrail 窗口 GB241008-T-17 收件 tanner-grail0m@icloud.com" data-email="hxuelili1222@163.com" data-shop="tannergrail" data-window="GB241008-T-17" data-member="" data-subject="New offer for Reiss grey overcoat with scarf" data-date-utc="2026-12-04 13:49:13 UTC" data-recipient="tanner-grail0m@icloud.com" data-new="1"><span class="a">hxuelili1222@163.com</span><span class="s">New offer for Reiss grey overcoat with scarf</span><span class="n">出价 $96（原价 $160）</span><span class="shop">店铺 tannergrail</span><span class="win">窗口 GB241008-T-17</span><span class="rcpt">收件 tanner-grail0m@icloud.com</span><span class="d">⭐ 12-04 21:49</span></div>
 <div class="row" data-top data-level="star" data-levels="star" data-text="wy6532075@163.com You&#x27;ve got a new message Vinted 客服發來消息（主題：包裹一個月前已送達，買家……），正文請到站內查看。 客服 客服新消息 店铺 bichhmonpas 窗口 GB20250729-13 会员 ID 282210782" data-email="wy6532075@163.com" data-shop="bichhmonpas" data-window="GB20250729-13" data-member="282210782" data-subject="You&#x27;ve got a new message" data-date-utc="2026-12-04 13:32:49 UTC"><span class="a">wy6532075@163.com</span><span class="s">You&#x27;ve got a new message</span><span class="n">客服新消息</span><span class="shop">店铺 bichhmonpas</span><span class="win">窗口 GB20250729-13</span><span class="d">⭐ 12-04 21:32</span></div>
 <div class="row" data-top data-level="star" data-levels="star" data-text="wy6532075@163.com Order update for Doen Ashlynn Midi Dress Clementine Daisy Fields 訂單更新：買家 peanutbutter90 已確認收貨 Doen Ashlynn Midi Dress Clementine Daisy Fields，款項將於 12-06 14:27 前自動到賬（原文時間）。 订单更新 買家已收貨 · 12-06 14:27 到賬 店铺 regbarnlett 窗口 GB250606-1 会员 ID 273723208" data-email="wy6532075@163.com" data-shop="regbarnlett" data-window="GB250606-1" data-member="273723208" data-subject="Order update for Doen Ashlynn Midi Dress Clementine Daisy Fields" data-date-utc="2026-12-04 13:28:03 UTC"><span class="a">wy6532075@163.com</span><span class="s">Order update for Doen Ashlynn Midi Dress Clementine Daisy Fields</span><span class="n">買家已收貨 · 12-06 14:27 到賬</span><span class="shop">店铺 regbarnlett</span><span class="win">窗口 GB250606-1</span><span class="d">⭐ 12-04 21:28</span></div>
 <div class="row" data-top data-level="star" data-levels="star" data-kind="message" data-text="roderickgfpt.palus@gmx.com You&#x27;ve got a new message 收到一則新私信（提及舊號碼已停用），正文請到站內查看。 买家消息 新私信 店铺 roderpa 窗口 20251205-01-04 会员 ID 315821255" data-email="roderickgfpt.palus@gmx.com" data-shop="roderpa" data-window="20251205-01-04" data-member="315821255" data-subject="You&#x27;ve got a new message" data-date-utc="2026-12-04 13:21:46 UTC"><span class="a">roderickgfpt.palus@gmx.com</span><span class="s">You&#x27;ve got a new message</span><span class="n">新私信</span><span class="shop">店铺 roderpa</span><span class="win">窗口 20251205-01-04</span><span class="d">⭐ 12-04 21:21</span></div>
@@ -1868,6 +1872,7 @@ function parseEl(el){
   r.member = el.getAttribute('data-member') || '';
   r.recipient = el.getAttribute('data-recipient') || '';
   r.utc = el.getAttribute('data-date-utc') || '';
+  r.isNew = el.getAttribute('data-new') === '1';
   if (!r.shop || !r.window || !r.member || !r.recipient){
     // 钩子兜底：从 .shopmeta / .shop / .win / .rcpt 现读（与构建时注入同源）
     var sm = el.querySelector('.shopmeta');
@@ -2384,6 +2389,7 @@ function visOk(r){ return statusOk(r) && matchesQ(r) && qfOk(r); }
 /* ---------- 提醒徽章 ---------- */
 function badgesHtml(r){
   var h = '', done = doneSet.has(r.key);
+  if (r.isNew) h += '<span class="pill blue"><i></i>NEW</span>';
   if (r.dk === TODAY_KEY) h += '<span class="pill blue"><i></i>今日新增</span>';
   if (!done){
     var ah = ageHours(r);
